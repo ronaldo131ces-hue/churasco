@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Churrasco Master 👑</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b00;
+            --dark: #121212;
+            --card: #1e1e1e;
+            --text: #ffffff;
+            --success: #00b894;
+            --danger: #d63031;
+            --gold: #fdcb6e;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 90px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+
+        /* HEADER */
+        .app-header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        .app-title { margin: 0; font-size: 1.5rem; color: var(--primary); letter-spacing: -0.5px; }
+        .app-subtitle { color: #888; font-size: 0.8rem; margin: 5px 0 0 0; }
+
+        /* NAV */
+        .nav-scroller { display: flex; overflow-x: auto; background: #252525; padding: 5px; border-radius: 50px; margin-bottom: 20px; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .nav-btn { flex: 1; background: none; border: none; color: #aaa; font-weight: 600; padding: 12px 15px; white-space: nowrap; font-size: 0.9rem; cursor: pointer; border-radius: 40px; transition: 0.3s; }
+        .nav-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .nav-btn i { margin-right: 6px; }
+
+        /* UI */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform: translateY(0);} }
+
+        .card { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 15px; border: 1px solid #333; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        h3 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 0.75rem; color: #bbb; margin-bottom: 5px; text-transform: uppercase; }
+        .form-control { width: 100%; padding: 14px; background: #2d3436; border: 1px solid #444; border-radius: 10px; color: white; font-size: 1rem; font-weight: bold; outline: none; transition: 0.2s; }
+        .form-control:focus { border-color: var(--primary); background: #353b48; }
+
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 800; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s; text-transform: uppercase; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #e65100); color: white; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3); }
+        .btn-whatsapp { background: #25D366; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #555; color: #ccc; }
+
+        /* RESULTADOS */
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .res-item { background: #2d3436; padding: 10px; border-radius: 8px; text-align: center; }
+        .res-val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--text); }
+        .res-lbl { font-size: 0.8rem; color: #888; }
+        .geo-btn { display: flex; align-items: center; justify-content: center; padding: 12px; background: #333; color: white; text-decoration: none; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; border: 1px solid #444; }
+        .geo-btn i { margin-right: 8px; color: var(--primary); }
+
+        /* TRUCO */
+        .truco-wrapper { position: relative; height: 400px; display: flex; gap: 10px; align-items: flex-end; padding-top: 40px; }
+        .team-col { flex: 1; height: 100%; background: #252525; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 10px; border: 2px solid transparent; transition: 0.3s; position: relative; }
+        .team-name-input { width: 90%; background: transparent; border: none; border-bottom: 1px dashed #555; color: #aaa; font-size: 1rem; font-weight: bold; text-align: center; text-transform: uppercase; padding: 5px; position: absolute; top: 15px; transition: 0.3s; }
+        .team-name-input:focus { border-bottom: 1px solid var(--primary); color: white; outline: none; }
+        .bar-container { width: 30px; height: 150px; background: #333; border-radius: 15px; margin: 15px 0; position: relative; overflow: hidden; }
+        .bar-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: var(--success); transition: height 0.4s ease; }
+        .score-big { font-size: 4rem; font-weight: 800; line-height: 1; margin-bottom: 10px; }
+        .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: none; font-size: 1.5rem; cursor: pointer; margin: 5px; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .btn-plus { background: var(--success); }
+        .btn-minus { background: #444; }
+
+        /* EFEITOS */
+        .mao-11 { border-color: var(--danger); background: #3a1515; animation: pulse 1s infinite; }
+        .mao-11 .bar-fill { background: var(--danger); }
+        .mao-11 .score-big { color: var(--danger); }
+        .alert-float { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: var(--danger); color: white; padding: 8px 20px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; white-space: nowrap; z-index: 10; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        @keyframes pulse { 0% {box-shadow: 0 0 0 0 rgba(214,48,49,0.4);} 70% {box-shadow: 0 0 0 10px rgba(214,48,49,0);} 100% {box-shadow: 0 0 0 0 rgba(214,48,49,0);} }
+        .win-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        .confetti { position: absolute; width: 10px; height: 10px; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+        /* RATEIO */
+        .expense-row { display: flex; justify-content: space-between; padding: 12px; background: #2d3436; margin-bottom: 5px; border-radius: 8px; font-size: 0.95rem; }
+        .debt-box { margin-top: 15px; background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; }
+
+        /* FOOTER ADS */
+        .sticky-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: white; color: black; padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 -5px 20px rgba(0,0,0,0.5); z-index: 1000; }
+        .ad-text { display: flex; flex-direction: column; }
+        .ad-cta { background: var(--primary); color: white; padding: 8px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="app-header">
+        <h1 class="app-title"><i class="fas fa-fire"></i> Churrasco Master</h1>
+        <p class="app-subtitle"></p>
+    </div>
+
+    <div class="nav-scroller">
+        <button class="nav-btn active" onclick="showTab('tab-calc')"><i class="fas fa-calculator"></i> Calcular</button>
+        <button class="nav-btn" onclick="showTab('tab-truco')"><i class="fas fa-hand-paper"></i> Truco</button>
+        <button class="nav-btn" onclick="showTab('tab-invite')"><i class="fas fa-envelope"></i> Convite</button>
+        <button class="nav-btn" onclick="showTab('tab-money')"><i class="fas fa-coins"></i> Rateio</button>
+    </div>
+
+    <div id="tab-calc" class="section active">
+        <div class="card">
+            <h3>🥩 Calculadora</h3>
+            <div class="grid-2">
+                <div class="input-group"><label>Homens</label><input type="number" id="cMen" class="form-control" value="0"></div>
+                <div class="input-group"><label>Mulheres</label><input type="number" id="cWomen" class="form-control" value="0"></div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group"><label>Crianças</label><input type="number" id="cKids" class="form-control" value="0"></div>
+                <div class="input-group"><label>Horas</label><input type="number" id="cHours" class="form-control" value="4"></div>
+            </div>
+            <button class="btn btn-primary" onclick="calcBBQ()">CALCULAR</button>
+        </div>
+
+        <div id="result-area" class="card" style="display:none; border-top: 4px solid var(--primary);">
+            <h3>🛒 Lista de Compras</h3>
+            <div class="result-grid">
+                <div class="res-item"><span class="res-lbl">CARNE</span><span class="res-val" id="rMeat">0 kg</span></div>
+                <div class="res-item"><span class="res-lbl">CERVEJA</span><span class="res-val" id="rBeer">0 Latas</span></div>
+                <div class="res-item"><span class="res-lbl">REFRI/ÁGUA</span><span class="res-val" id="rSoda">0 L</span></div>
+                <div class="res-item"><span class="res-lbl">CARVÃO</span><span class="res-val" id="rCoal">0 kg</span></div>
+            </div>
+            <div style="margin-top: 15px;">
+                <a href="https://www.google.com/maps/search/açougue+supermercado/" target="_blank" class="geo-btn"><i class="fas fa-map-marker-alt"></i> Mercados Próximos</a>
+                <a href="https://www.ze.delivery/" target="_blank" class="geo-btn" style="background:#ffc107; color:black; border:none;"><i class="fas fa-beer"></i> Pedir Zé Delivery</a>
+            </div>
+            
+            <div style="margin-top:20px; text-align:center; padding:10px; background:rgba(255,255,255,0.05); border-radius:10px;">
+                <p style="font-size:0.8rem; margin-bottom:5px; color:#aaa;">🍹 Dica do Dev:</p>
+                <a href="https://www.mercadolivre.com.br/kit-bartender-profissional-barman-12-pecas-inox-coqueteleira-caipirinha-homebar-moderna-mix/p/MLB47868234?pdp_filters=item_id%3AMLB5348126830#origin%3Dshare%26sid%3Dshare%26wid%3DMLB5348126830" target="_blank" style="color:var(--primary); text-decoration:none; font-weight:bold;">
+                    🔥 Faça Caipirinha Profissional com este KIT (Promoção)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-truco" class="section">
+        <div class="card" style="border:none; background:transparent; padding:0;">
+            <div style="text-align:center; margin-bottom:-20px;">
+                <button class="btn-outline" style="width:auto; display:inline-block; padding:5px 15px; font-size:0.8rem;" onclick="resetTruco()">ZERAR</button>
+            </div>
+            
+            <div class="truco-wrapper">
+                <div id="alert11" class="alert-float">⚠️ MÃO DE FERRO!</div>
+                <div class="team-col" id="boxNos">
+                    <input type="text" id="nameNos" class="team-name-input" value="NÓS" onchange="saveTeamNames()">
+                    <div class="bar-container"><div class="bar-fill" id="barNos"></div></div>
+                    <div class="score-big" id="scoreNos">0</div>
+                    <div>
+                        <button class="ctrl-btn btn-minus" onclick="upScore('nos', -1)">-</button>
+                        <button class="ctrl-btn btn-plus" onclick="upScore('nos', 1)">+</button>
+                    </div>
+                </div>
+                <div class="team-col" id="boxEles">
+                    <input type="text" id="nameEles" class="team-name-input" value="ELES" onchange="saveTeamNames()">
+                    <div class="bar-container"><div class="bar-fill" id="barEles"></div></div>
+                    <div class="score-big" id="scoreEles">0</div>
+                    <div>
+                        <button class="ctrl-btn btn-minus" onclick="upScore('eles', -1)">-</button>
+                        <button class="ctrl-btn btn-plus" onclick="upScore('eles', 1)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-invite" class="section">
+        <div class="card">
+            <h3>📩 Gerar Convite</h3>
+            <div class="input-group"><label>Nome do Evento</label><input type="text" id="invTitle" class="form-control" placeholder="Ex: Churrasco do FDS"></div>
+            <div class="grid-2">
+                <div class="input-group"><label>Data</label><input type="date" id="invDate" class="form-control"></div>
+                <div class="input-group"><label>Hora</label><input type="time" id="invTime" class="form-control"></div>
+            </div>
+            <div class="input-group"><label>Local</label><input type="text" id="invLoc" class="form-control" placeholder="Endereço"></div>
+            <div class="input-group"><label>Levar?</label><input type="text" id="invBring" class="form-control" placeholder="O que for beber..."></div>
+            <div class="input-group"><label>PIX Rateio</label><input type="text" id="invPix" class="form-control" placeholder="Sua Chave Pix"></div>
+            <button class="btn btn-whatsapp" onclick="sendInvite()"><i class="fab fa-whatsapp"></i> ENVIAR CONVITE</button>
+        </div>
+    </div>
+
+    <div id="tab-money" class="section">
+        <div class="card">
+            <h3>💰 Rateio de Gastos</h3>
+            <div class="grid-2">
+                <input type="text" id="payName" class="form-control" placeholder="Nome">
+                <input type="number" id="payVal" class="form-control" placeholder="Valor (R$)">
+            </div>
+            <button class="btn btn-primary" onclick="addExpense()" style="margin-top:10px; font-size:0.9rem; padding:10px;">+ ADICIONAR</button>
+            <div id="expense-list" style="margin-top:15px;"></div>
+            <div id="debt-result" class="debt-box" style="display:none;"></div>
+            <button class="btn btn-outline" onclick="calcDebts()" style="margin-top:15px;">CALCULAR ACERTO</button>
+        </div>
+
+        <div style="text-align:center; margin-top:30px; padding:20px; background:#252525; border-radius:10px;">
+            <p style="color:#aaa; font-size:0.9rem;">O App te ajudou? Pague uma cerveja pro Dev:</p>
+            <button class="btn-outline" style="width:100%; display:inline-block; padding:15px; background:#000; color:var(--success); border:1px dashed var(--success);" onclick="copyMyPix()">
+                <i class="far fa-copy"></i> COPIAR CHAVE PIX
+            </button>
+            <p style="font-size:0.7rem; color:#555; margin-top:5px;">Banco: PicPay</p>
+        </div>
+    </div>
+
+</div>
+
+<div id="winOverlay" class="win-overlay">
+    <i class="fas fa-trophy" style="font-size:5rem; color:var(--gold); margin-bottom:20px;"></i>
+    <h1 style="color:white; font-size:2.5rem; text-align:center;" id="winMsg">VENCEDOR!</h1>
+    <button class="btn btn-primary" onclick="closeWin()" style="width:200px; margin-top:20px;">NOVA PARTIDA</button>
+</div>
+
+<div class="sticky-footer">
+    <div class="ad-text">
+        <span style="font-size:0.7rem; color:#555; font-weight:bold;">OFERTA DO MESTRE</span>
+        <span style="font-weight:bold; font-size:0.9rem;">Kit Caipirinha Inox 🍹</span>
+    </div>
+    <a href="https://www.mercadolivre.com.br/kit-bartender-profissional-barman-12-pecas-inox-coqueteleira-caipirinha-homebar-moderna-mix/p/MLB47868234?pdp_filters=item_id%3AMLB5348126830#origin%3Dshare%26sid%3Dshare%26wid%3DMLB5348126830" target="_blank" class="ad-cta">VER PREÇO</a>
+</div>
+
+<script>
+    // --- NAVEGAÇÃO ---
+    function showTab(tabId) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // --- CARREGAR DADOS ---
+    window.onload = function() {
+        if(localStorage.getItem('teamNos')) document.getElementById('nameNos').value = localStorage.getItem('teamNos');
+        if(localStorage.getItem('teamEles')) document.getElementById('nameEles').value = localStorage.getItem('teamEles');
+    }
+
+    // --- 1. CALC ---
+    function calcBBQ() {
+        let men = parseInt(document.getElementById('cMen').value) || 0;
+        let women = parseInt(document.getElementById('cWomen').value) || 0;
+        let kids = parseInt(document.getElementById('cKids').value) || 0;
+        let hours = parseInt(document.getElementById('cHours').value) || 4;
+        let factor = hours > 4 ? 1.25 : 1;
+        
+        let meat = ((men * 0.5) + (women * 0.35) + (kids * 0.2)) * factor;
+        let beer = ((men * 6) + (women * 4)) * factor;
+        let soda = ((men * 0.5) + (women * 0.6) + (kids * 0.5)) * factor;
+        let coal = meat * 1.0; 
+
+        document.getElementById('rMeat').innerText = meat.toFixed(1) + " kg";
+        document.getElementById('rBeer').innerText = Math.ceil(beer) + " un";
+        document.getElementById('rSoda').innerText = Math.ceil(soda) + " L";
+        document.getElementById('rCoal').innerText = Math.ceil(coal) + " kg";
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('result-area').scrollIntoView({behavior: 'smooth'});
+    }
+
+    // --- 2. TRUCO ---
+    let sNos = 0, sEles = 0;
+
+    function saveTeamNames() {
+        localStorage.setItem('teamNos', document.getElementById('nameNos').value);
+        localStorage.setItem('teamEles', document.getElementById('nameEles').value);
+    }
+
+    function upScore(team, val) {
+        if("vibrate" in navigator) navigator.vibrate(40);
+        if(team === 'nos') { sNos += val; if(sNos < 0) sNos = 0; if(sNos > 12) sNos = 12; }
+        else { sEles += val; if(sEles < 0) sEles = 0; if(sEles > 12) sEles = 12; }
+        renderBoard();
+        checkWin();
+    }
+
+    function renderBoard() {
+        document.getElementById('scoreNos').innerText = sNos;
+        document.getElementById('scoreEles').innerText = sEles;
+        document.getElementById('barNos').style.height = (sNos / 12 * 100) + '%';
+        document.getElementById('barEles').style.height = (sEles / 12 * 100) + '%';
+
+        let boxNos = document.getElementById('boxNos');
+        let boxEles = document.getElementById('boxEles');
+        let alert = document.getElementById('alert11');
+
+        boxNos.classList.remove('mao-11');
+        boxEles.classList.remove('mao-11');
+        alert.style.display = 'none';
+
+        if(sNos === 11 || sEles === 11) {
+            alert.style.display = 'block';
+            if(sNos === 11) boxNos.classList.add('mao-11');
+            if(sEles === 11) boxEles.classList.add('mao-11');
+        }
+    }
+
+    function checkWin() {
+        let nameNos = document.getElementById('nameNos').value;
+        let nameEles = document.getElementById('nameEles').value;
+        if(sNos === 12) { showWin(nameNos + " GANHARAM! 🏆"); }
+        if(sEles === 12) { showWin(nameEles + " GANHARAM! 🦆"); }
+    }
+
+    function showWin(msg) {
+        document.getElementById('winMsg').innerText = msg;
+        document.getElementById('winOverlay').style.display = 'flex';
+        createConfetti();
+        if("vibrate" in navigator) navigator.vibrate([100,50,100,50,500]);
+    }
+    function closeWin() { document.getElementById('winOverlay').style.display = 'none'; resetTruco(); }
+    function resetTruco() { sNos = 0; sEles = 0; renderBoard(); document.querySelectorAll('.confetti').forEach(e => e.remove()); }
+    function createConfetti() {
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff'];
+        for(let i=0; i<80; i++) {
+            let d = document.createElement('div');
+            d.className = 'confetti';
+            d.style.left = Math.random()*100 + 'vw';
+            d.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+            d.style.animationDuration = (Math.random()*2+2)+'s';
+            document.getElementById('winOverlay').appendChild(d);
+        }
+    }
+
+    // --- 3. CONVITE ---
+    function sendInvite() {
+        let title = document.getElementById('invTitle').value || "Churrasco";
+        let dateVal = document.getElementById('invDate').value;
+        let date = dateVal ? dateVal.split('-').reverse().join('/') : "A combinar";
+        let time = document.getElementById('invTime').value || "A definir";
+        let loc = document.getElementById('invLoc').value || "A definir";
+        let bring = document.getElementById('invBring').value;
+        let pix = document.getElementById('invPix').value;
+
+        let msg = `🔥 *${title}* 🔥\n\n📅 Data: ${date}\n⏰ Hora: ${time}\n📍 Local: ${loc}\n\n`;
+        if(bring) msg += `🎒 Levar: ${bring}\n`;
+        if(pix) msg += `💸 PIX Rateio: ${pix}\n`;
+        msg += `\n------------------\n📲 Gerado pelo App Churrasco Master`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // --- 4. RATEIO & PIX ---
+    let expenses = [];
+    function addExpense() {
+        let n = document.getElementById('payName').value;
+        let v = parseFloat(document.getElementById('payVal').value);
+        if(n && v) {
+            expenses.push({name: n, val: v});
+            renderExpenses();
+            document.getElementById('payName').value = ''; document.getElementById('payVal').value = '';
+            document.getElementById('payName').focus();
+        }
+    }
+    function renderExpenses() {
+        let html = ''; expenses.forEach(e => { html += `<div class="expense-row"><span>${e.name}</span><span>R$ ${e.val.toFixed(2)}</span></div>`; });
+        document.getElementById('expense-list').innerHTML = html;
+    }
+    function calcDebts() {
+        if(expenses.length === 0) return;
+        let total = expenses.reduce((a,b) => a + b.val, 0);
+        let avg = total / expenses.length;
+        let h = `<strong>RESUMO FINAL</strong><br>Total Gasto: R$ ${total.toFixed(2)}<br>Média por Pessoa: R$ ${avg.toFixed(2)}<br><hr style="border:0; border-top:1px dashed #aaa; margin:10px 0;">`;
+        expenses.forEach(e => {
+            let diff = e.val - avg;
+            if(diff < -0.01) { h += `🔴 ${e.name} PAGA <b>R$ ${Math.abs(diff).toFixed(2)}</b><br>`; }
+            else if(diff > 0.01) { h += `🟢 ${e.name} RECEBE <b>R$ ${diff.toFixed(2)}</b><br>`; }
+            else { h += `⚪ ${e.name} está QUITE.<br>`; }
+        });
+        document.getElementById('debt-result').innerHTML = h; document.getElementById('debt-result').style.display = 'block';
+    }
+
+    // FUNÇÃO PARA COPIAR O PIX COPIA E COLA GIGANTE
+    function copyMyPix() {
+        // Sua chave Pix Copia e Cola exata
+        const pixCode = "00020126710014br.gov.bcb.pix0136f1d85560-8986-4098-8168-83b4cf0cd4210209Dashboard5204000053039865802BR5914Ronaldo Cescon6009Sao Paulo62290525REC69271C3EC98B69541263136304E343";
+        
+        navigator.clipboard.writeText(pixCode).then(function() {
+            alert('Chave PIX (Copia e Cola) copiada com sucesso!\n\nCole no aplicativo do seu banco.');
+        }, function(err) {
+            alert('Erro ao copiar. Tente selecionar manualmente.');
+        });
+    }
+</script>
+
+</body>
+</html>
